@@ -2,11 +2,11 @@
 %bcond_with     debug
 
 Name:           mariadb-connector-odbc
-Version:        3.1.11
+Version:        3.1.12
 Release:        1%{?with_debug:.debug}%{?dist}
 Summary:        The MariaDB Native Client library (ODBC driver)
 License:        LGPLv2+
-Source:         https://downloads.mariadb.org/f/connector-odbc-%{version}/%{name}-%{version}-ga-src.tar.gz
+Source:         https://downloads.mariadb.org/f/connector-odbc-%{version}/%{name}-%{version}-src.tar.gz
 Url:            https://mariadb.org/en/
 # Online documentation can be found at: https://mariadb.com/kb/en/library/mariadb-connector-odbc/
 
@@ -22,7 +22,7 @@ Standard 3.5, can be used as a drop-in replacement for MySQL Connector/ODBC,
 and it supports both Unicode and ANSI modes.
 
 %prep
-%setup -q -n %{name}-%{version}-ga-src
+%setup -q -n %{name}-%{version}-src
 %patch1 -p1
 
 %build
@@ -61,6 +61,9 @@ cmake -L .
 
 
 %changelog
+* Thu Apr 22 2021 Michal Schorm <mschorm@redhat.com> - 3.1.12-1
+- Rebase to 3.1.12
+
 * Mon Dec 14 2020 Lukas Javorsky <ljavorsk@redhat.com> - 3.1.11-1
 - Rebase to 3.1.11
 - Add updates for paths in libraries_include_path.patch
