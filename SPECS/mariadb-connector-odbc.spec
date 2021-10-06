@@ -1,10 +1,14 @@
+# For deep debugging we need to build binaries with extra debug info
+%bcond_with     debug
+
 Name:           mariadb-connector-odbc
-Version:        3.0.7
-Release:        1%{?dist}
+Version:        3.1.12
+Release:        1%{?with_debug:.debug}%{?dist}
 Summary:        The MariaDB Native Client library (ODBC driver)
 License:        LGPLv2+
-Source:         https://downloads.mariadb.org/f/connector-odbc-%{version}/%{name}-%{version}-ga-src.tar.gz
+Source:         https://downloads.mariadb.org/f/connector-odbc-%{version}/%{name}-%{version}-src.tar.gz
 Url:            https://mariadb.org/en/
+# Online documentation can be found at: https://mariadb.com/kb/en/library/mariadb-connector-odbc/
 
 BuildRequires:  cmake unixODBC-devel gcc-c++
 BuildRequires:  mariadb-connector-c-devel >= 3.0.6
@@ -18,30 +22,34 @@ Standard 3.5, can be used as a drop-in replacement for MySQL Connector/ODBC,
 and it supports both Unicode and ANSI modes.
 
 %prep
-%setup -q -n %{name}-%{version}-ga-src
+%setup -q -n %{name}-%{version}-src
 %patch1 -p1
 
 %build
-%cmake ./ -DMARIADB_LINK_DYNAMIC="%{_libdir}/libmariadb.so" \
-          -DBUILD_SHARED_LIBS="ON" \
-          -DCMAKE_BUILD_TYPE="RelWithDebInfo" \
-          -DCMAKE_INSTALL_PREFIX="%{_usr}" \
-          -DINCLUDE_INSTALL_DIR="%{_includedir}" \
-          -DLIB_INSTALL_DIR="%{_libdir}" \
-          -DSHARE_INSTALL_PREFIX="%{_datadir}" \
-          -DSYSCONF_INSTALL_DIR="%{_sysconfdir}"
+%{set_build_flags}
+
+# Override all optimization flags when making a debug build
+%{?with_debug: CFLAGS="$CFLAGS -O0 -g"}
+CXXFLAGS="$CFLAGS"
+export CFLAGS CXXFLAGS
+
+%cmake -DMARIADB_LINK_DYNAMIC="%{_libdir}/libmariadb.so" \
+       -DBUILD_SHARED_LIBS="ON" \
+       -DCMAKE_BUILD_TYPE="%{?with_debug:Debug}%{!?with_debug:RelWithDebInfo}" \
+       -DCMAKE_INSTALL_PREFIX="%{_usr}" \
+       -DINCLUDE_INSTALL_DIR="%{_includedir}" \
+       -DINSTALL_LIBDIR="%{_lib}" \
+       -DSHARE_INSTALL_PREFIX="%{_datadir}" \
+       -DSYSCONF_INSTALL_DIR="%{_sysconfdir}" \
+       -DINSTALL_DOCDIR="%{_defaultdocdir}/%{name}" \
+       -DINSTALL_LICENSEDIR="%{_defaultlicensedir}/%{name}" \
+       .
 
 #cmake -LAH
-cmake -L
+cmake -L .
 
 %install
 %make_install
-
-rm %{buildroot}%{_datadir}/doc/mariadb_connector_odbc/COPYING
-rm %{buildroot}%{_datadir}/doc/mariadb_connector_odbc/README
-
-# Can be removed on F27 EOL
-%ldconfig_scriptlets
 
 %files
 %license COPYING
@@ -53,6 +61,56 @@ rm %{buildroot}%{_datadir}/doc/mariadb_connector_odbc/README
 
 
 %changelog
+* Thu Apr 22 2021 Michal Schorm <mschorm@redhat.com> - 3.1.12-1
+- Rebase to 3.1.12
+
+* Mon Dec 14 2020 Lukas Javorsky <ljavorsk@redhat.com> - 3.1.11-1
+- Rebase to 3.1.11
+- Add updates for paths in libraries_include_path.patch
+- Patch add_docs_license_dir_option upstreamed
+
+* Thu Jul 02 2020 Lukas Javorsky <ljavorsk@redhat.com> - 3.1.9-1
+- Rebase to 3.1.9
+- Add patch add_docs_license_dir_option
+
+* Thu Apr 09 2020 Michal Schorm <mschorm@redhat.com> - 3.1.7-1
+- Rebase to 3.1.7
+
+* Thu Jan 23 2020 Lukas Javorsky <ljavorsk@redhat.com> - 3.1.6-1
+- Rebase to 3.1.6
+
+* Fri Nov 15 2019 Lukas Javorsky <ljavorsk@redhat.com> - 3.1.5-1
+- Rebase to 3.1.5
+
+* Mon Nov 04 2019 Michal Schorm <mschorm@redhat.com> - 3.1.4-1
+- Rebase to 3.1.4
+
+* Mon Aug 19 2019 Michal Schorm <mschorm@redhat.com> - 3.1.3-1
+- Rebase to 3.1.3
+
+* Wed Jul 31 2019 Michal Schorm <mschorm@redhat.com> - 3.1.2-1
+- Rebase to 3.1.2
+- Patch2 upstreamed
+
+* Fri Jul 19 2019 Michal Schorm <mschorm@redhat.com> - 3.1.1-4
+- Use macro for setting the compiler flags
+
+* Wed Jun 05 2019 Michal Schorm <mschorm@redhat.com> - 3.1.1-3
+- Added debug build switch
+- Added patch2: configurable doc and license dirs paths
+
+* Tue Jun 04 2019 Michal Schorm <mschorm@redhat.com> - 3.1.1-1
+- Rebase to 3.1.1
+
+* Tue Jun 04 2019 Michal Schorm <mschorm@redhat.com> - 3.0.9-1
+- Rebase to 3.0.9
+
+* Wed Jan 23 2019 Björn Esser <besser82@fedoraproject.org> - 3.0.8-2
+- Append curdir to CMake invokation. (#1668512)
+
+* Sun Jan 06 2019 Michal Schorm <mschorm@redhat.com> - 3.0.8-1
+- Rebase to 3.0.8
+
 * Mon Dec 10 2018 Michal Schorm <mschorm@redhat.com> - 3.0.7-1
 - Rebase to 3.0.7
 
